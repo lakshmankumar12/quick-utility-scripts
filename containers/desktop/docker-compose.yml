@@ -15,7 +15,7 @@ services:
     container_name: lakshman_desktop
     env_file: /home/lakshman/Downloads/desktop/env
     ports:
-      - 6080:80
+      - 10005:80
     profiles:
       - desktop
       - desktop_only
@@ -33,15 +33,20 @@ services:
     container_name: lakshman_chrome
     ports:
       - 6080:12345
+      # CDP; no auth, so loopback by default. CDP_BIND=0.0.0.0 to expose on the LAN
+      - ${CDP_BIND:-127.0.0.1}:${CDP_PORT:-9223}:9223
     volumes:
       - /dev/shm:/dev/shm
       - /home/lakshman:/hosthome:ro
       - /home/lakshman/Downloads/chrome:/config/Downloads
       - ./chrome_startup.sh:/startup.sh
+      - ./cdp_relay.py:/cdp_relay.py:ro
     extra_hosts:
       - "myhost:host-gateway"
     environment:
       - PORT=12345
+      # unset -> via tor-proxy; CHROME_PROXY= (empty) for direct, e.g. with --profile chrome_only
+      - CHROME_PROXY=${CHROME_PROXY-socks5://tor-proxy:9050}
     env_file: /home/lakshman/Downloads/chrome/env
     profiles:
       - chrome
