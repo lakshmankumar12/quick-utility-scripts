@@ -28,7 +28,8 @@ services:
       - NET_ADMIN
       - MKNOD
 
-  chrome:
+  # Direct internet access: --profile chrome_only
+  chrome: &chrome
     image: royzheng/chrome:latest
     container_name: lakshman_chrome
     ports:
@@ -45,14 +46,25 @@ services:
       - "myhost:host-gateway"
     environment:
       - PORT=12345
-      # unset -> via tor-proxy; CHROME_PROXY= (empty) for direct, e.g. with --profile chrome_only
-      - CHROME_PROXY=${CHROME_PROXY-socks5://tor-proxy:9050}
+      # empty = direct; set CHROME_PROXY to use another proxy
+      - CHROME_PROXY=${CHROME_PROXY-}
     env_file: /home/lakshman/Downloads/chrome/env
     profiles:
-      - chrome
       - chrome_only
     networks:
       - tor-net
+
+  # Via Tor: --profile chrome. Same host ports as `chrome`, so run only one at a time
+  chrome-tor:
+    <<: *chrome
+    container_name: lakshman_chrome_tor
+    environment:
+      - PORT=12345
+      - CHROME_PROXY=${CHROME_PROXY-socks5://tor-proxy:9050}
+    depends_on:
+      - tor-proxy
+    profiles:
+      - chrome
 
 networks:
   tor-net:
