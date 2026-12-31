@@ -10,7 +10,7 @@
 #   ./start.sh -h                   full usage
 #
 # With sudo:  sudo HOME=$HOME USER=$USER ./start.sh ...
-# Needs ~/desktop-on-core/{chrome,desktop}/env; see sample_chrome_env, sample_desktop_env
+# Creates ~/desktop-on-core/{chrome,desktop}/env from sample_{chrome,desktop}_env if missing
 # Stop with:  ./stop.sh [same profile]
 
 usage() {
@@ -53,4 +53,17 @@ esac
 
 export USER=${USER:-$(id -un)}
 mydir="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+
+# compose needs the data dir and its env file; never overwrite an existing env
+case $profile in
+    chrome*)  kind=chrome ;;
+    desktop*) kind=desktop ;;
+esac
+datadir="${HOME}/desktop-on-core/${kind}"
+mkdir -p "$datadir" || exit 1
+if [ ! -e "$datadir/env" ]; then
+    cp "${mydir}/sample_${kind}_env" "$datadir/env" || exit 1
+    echo "created $datadir/env with the sample password; edit it and re-run to change"
+fi
+
 docker compose --profile="${profile}" -f "${mydir}/docker-compose.yml" up -d
