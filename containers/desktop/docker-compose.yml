@@ -27,13 +27,15 @@ services:
     cap_add:
       - NET_ADMIN
       - MKNOD
+    extra_hosts:
+      - "myhost:host-gateway"
 
   # Direct internet access: --profile chrome_only
   chrome: &chrome
     image: royzheng/chrome:latest
     container_name: ${USER}_chrome
     ports:
-      - 6080:12345
+      - ${CHROME_PORT:-6080}:12345
       # CDP; no auth, so loopback by default. CDP_BIND=0.0.0.0 to expose on the LAN
       - ${CDP_BIND:-127.0.0.1}:${CDP_PORT:-9223}:9223
     volumes:
@@ -42,6 +44,11 @@ services:
       - ${HOME}/desktop-on-core/chrome:/config/Downloads
       - ./chrome_startup.sh:/startup.sh
       - ./cdp_relay.py:/cdp_relay.py:ro
+    # tun + NET_ADMIN: to run a VPN client inside the container
+    devices:
+      - /dev/net/tun
+    cap_add:
+      - NET_ADMIN
     extra_hosts:
       - "myhost:host-gateway"
     environment:

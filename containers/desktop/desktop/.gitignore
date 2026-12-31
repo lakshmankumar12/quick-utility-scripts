@@ -1,0 +1,3 @@
+# holds env files, keys and downloads: never commit the contents
+*
+!.gitignore
