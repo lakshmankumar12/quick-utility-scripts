@@ -12,16 +12,16 @@ services:
 
   ubuntu-lxde:
     image: dorowu/ubuntu-desktop-lxde-vnc
-    container_name: lakshman_desktop
-    env_file: /home/lakshman/Downloads/desktop/env
+    container_name: ${USER}_desktop
+    env_file: ${HOME}/desktop-on-core/desktop/env
     ports:
       - 10005:80
     profiles:
       - desktop
       - desktop_only
     volumes:
-      - /home/lakshman/Downloads/desktop:/root/Downloads
-      - /home/lakshman:/hosthome:ro
+      - ${HOME}/desktop-on-core/desktop:/root/Downloads
+      - ${HOME}:/hosthome:ro
     devices:
       - /dev/ppp:/dev/ppp
     cap_add:
@@ -31,15 +31,15 @@ services:
   # Direct internet access: --profile chrome_only
   chrome: &chrome
     image: royzheng/chrome:latest
-    container_name: lakshman_chrome
+    container_name: ${USER}_chrome
     ports:
       - 6080:12345
       # CDP; no auth, so loopback by default. CDP_BIND=0.0.0.0 to expose on the LAN
       - ${CDP_BIND:-127.0.0.1}:${CDP_PORT:-9223}:9223
     volumes:
       - /dev/shm:/dev/shm
-      - /home/lakshman:/hosthome:ro
-      - /home/lakshman/Downloads/chrome:/config/Downloads
+      - ${HOME}:/hosthome:ro
+      - ${HOME}/desktop-on-core/chrome:/config/Downloads
       - ./chrome_startup.sh:/startup.sh
       - ./cdp_relay.py:/cdp_relay.py:ro
     extra_hosts:
@@ -48,7 +48,7 @@ services:
       - PORT=12345
       # empty = direct; set CHROME_PROXY to use another proxy
       - CHROME_PROXY=${CHROME_PROXY-}
-    env_file: /home/lakshman/Downloads/chrome/env
+    env_file: ${HOME}/desktop-on-core/chrome/env
     profiles:
       - chrome_only
     networks:
@@ -57,7 +57,7 @@ services:
   # Via Tor: --profile chrome. Same host ports as `chrome`, so run only one at a time
   chrome-tor:
     <<: *chrome
-    container_name: lakshman_chrome_tor
+    container_name: ${USER}_chrome_tor
     environment:
       - PORT=12345
       - CHROME_PROXY=${CHROME_PROXY-socks5://tor-proxy:9050}
