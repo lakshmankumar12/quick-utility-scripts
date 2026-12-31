@@ -2,11 +2,11 @@
 # Start the desktop/chrome containers. Options must come before the profile.
 #
 #   ./start.sh                      chrome, direct internet, on 6080; CDP on 127.0.0.1:9223
-#   ./start.sh chrome               chrome via tor
+#   ./start.sh chrome_with_tor      chrome via tor
 #   ./start.sh desktop              ubuntu lxde desktop, on 10005
 #   ./start.sh -p 10006             chrome web UI on port 10006
 #   ./start.sh -p 10006 -c lan      same, with CDP open on all interfaces (no auth!)
-#   ./start.sh -C 9333 chrome       chrome via tor, CDP on port 9333
+#   ./start.sh -C 9333 chrome_with_tor  chrome via tor, CDP on port 9333
 #   ./start.sh -h                   full usage
 #
 # With sudo:  sudo HOME=$HOME USER=$USER ./start.sh ...
@@ -17,9 +17,9 @@ usage() {
     cat <<EOF
 Usage: $(basename "$0") [-p port] [-c local|lan] [-C cdp_port] [profile]
 
-  profile      chrome_only  chrome, direct internet (default)
-               chrome       chrome via tor
-               desktop      ubuntu lxde desktop
+  profile      chrome           chrome, direct internet (default)
+               chrome_with_tor  chrome via tor
+               desktop          ubuntu lxde desktop
   -p port      host port for the chrome web UI (default 6080)
   -c local|lan who can reach chrome's CDP port (default local)
                lan = all interfaces; CDP has no auth, so use with care
@@ -45,9 +45,9 @@ if [ $# -gt 1 ]; then
     echo "options must come before the profile" >&2; usage >&2; exit 1
 fi
 
-profile=${1:-chrome_only}
+profile=${1:-chrome}
 case $profile in
-    chrome_only|chrome|desktop|desktop_only) ;;
+    chrome|chrome_with_tor|desktop|desktop_only) ;;
     *) echo "unknown profile: $profile" >&2; usage >&2; exit 1 ;;
 esac
 

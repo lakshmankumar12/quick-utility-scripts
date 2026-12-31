@@ -8,7 +8,7 @@ services:
     networks:
       - tor-net
     profiles:
-      - chrome
+      - chrome_with_tor
 
   ubuntu-lxde:
     image: dorowu/ubuntu-desktop-lxde-vnc
@@ -30,7 +30,7 @@ services:
     extra_hosts:
       - "myhost:host-gateway"
 
-  # Direct internet access: --profile chrome_only
+  # Direct internet access: --profile chrome
   chrome: &chrome
     image: royzheng/chrome:latest
     container_name: ${USER}_chrome
@@ -57,11 +57,11 @@ services:
       - CHROME_PROXY=${CHROME_PROXY-}
     env_file: ${HOME}/desktop-on-core/chrome/env
     profiles:
-      - chrome_only
+      - chrome
     networks:
       - tor-net
 
-  # Via Tor: --profile chrome. Same host ports as `chrome`, so run only one at a time
+  # Via Tor: --profile chrome_with_tor. Same host ports as `chrome`, so run only one at a time
   chrome-tor:
     <<: *chrome
     container_name: ${USER}_chrome_tor
@@ -71,7 +71,7 @@ services:
     depends_on:
       - tor-proxy
     profiles:
-      - chrome
+      - chrome_with_tor
 
 networks:
   tor-net:
